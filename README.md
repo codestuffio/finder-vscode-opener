@@ -1,0 +1,79 @@
+# Finder VS Code opener
+
+A small AppleScript app for your Finder toolbar. Click it to open selected files or folders in VS Code. With nothing selected, it opens the folder displayed in the front Finder window.
+
+It also accepts files and folders dropped onto the app. If no Finder window is open and nothing is selected, it uses the Desktop.
+
+## Build
+
+You need macOS and the edition of VS Code you want to open. The build uses macOS's AppleScript compiler and signing tools. You do not need the `code` terminal command or a developer signing certificate.
+
+For regular VS Code:
+
+```sh
+./scripts/build.sh
+```
+
+For VS Code Insiders:
+
+```sh
+./scripts/build.sh insiders
+```
+
+The app is created in `dist/`. The build copies the icon from your installed editor and sets the app's icon reference to that file. No Microsoft icon files are stored in this repository.
+
+The build looks in `/Applications` and `~/Applications`. For another install location:
+
+```sh
+VSCODE_APP_PATH='/path/to/Visual Studio Code - Insiders.app' ./scripts/build.sh insiders
+```
+
+Builds have a local ad hoc signature. They are not Developer ID signed or notarized. Build on your own Mac; distributing a downloaded app may require additional signing and notarization.
+
+## Add it to Finder
+
+1. Move the built app from `dist/` to a permanent location, such as `~/Applications`.
+2. Locate it in Finder.
+3. Hold Command and drag it into Finder's top toolbar. Release when the green plus sign appears.
+4. Click the button and allow Finder access if macOS asks.
+
+Adding an app to the toolbar is a [built-in Finder feature](https://support.apple.com/en-nz/guide/mac-help/mchlp3011/mac).
+
+If access was denied, open System Settings > Privacy & Security > Automation and enable Finder for the launcher.
+
+Keep the installed app in the same location. To remove the button, hold Command and drag it out of the toolbar.
+
+## Make it your own
+
+Open `Open in VS Code.applescript` in Script Editor. The `editorBundleID` property selects the editor:
+
+```applescript
+property editorBundleID : "com.microsoft.VSCode"
+```
+
+Use `com.microsoft.VSCodeInsiders` for Insiders. The build script makes that change in a temporary copy when you choose `insiders`.
+
+The `run` handler reads Finder's selection or current folder. The `open` handler receives dropped items. Both call `openItems`, which quotes each filesystem path and passes it to macOS's `open` command.
+
+You can also export the source directly from Script Editor using File > Export > File Format: Application. Leave “Stay open after run handler” unchecked. That route uses the default AppleScript icon; use Get Info to [copy and paste a different icon](https://support.apple.com/en-ke/guide/mac-help/mchlp2313/mac).
+
+## Check it
+
+Try a selected file, a selected folder, multiple selected items, and a folder with nothing selected. Test filenames with spaces or apostrophes too.
+
+A selection takes priority over the current location. Clear the selection when you want to open the folder you are browsing. Recents and search results do not always represent one folder on disk; select the actual items to open in those views.
+
+If Finder still shows an old icon after replacing the app, remove the toolbar button and add it again from the installed copy.
+
+## Publish your copy
+
+Create an empty repository on GitHub, then run these commands from this folder. Replace `YOUR_USERNAME` with your account or organization:
+
+```sh
+git add README.md LICENSE .gitignore 'Open in VS Code.applescript' scripts/build.sh
+git commit -m "Add AppleScript Finder launcher for VS Code"
+git remote add origin https://github.com/YOUR_USERNAME/finder-vscode-opener.git
+git push -u origin main
+```
+
+Generated apps are ignored by Git. The MIT license covers this project's code. VS Code names and icons belong to Microsoft; this project is not affiliated with Microsoft or Apple.
