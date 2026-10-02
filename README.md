@@ -1,4 +1,4 @@
-# Finder VS Code opener
+# Finder Opener for Visual Studio Code
 
 A small AppleScript app for your Finder toolbar. Click it to open selected files or folders in VS Code. With nothing selected, it opens the folder displayed in the front Finder window.
 
@@ -20,7 +20,7 @@ For VS Code Insiders:
 ./scripts/build.sh insiders
 ```
 
-The app is created in `dist/`. The build copies the icon from your installed editor and sets the app's icon reference to that file. No Microsoft icon files are stored in this repository.
+The app is created in `dist/` with this project's original folder-and-code icon. Rebuilding replaces the generated app for that edition, including any changes you made inside that generated copy. Keep your installed copy outside `dist/`.
 
 The build looks in `/Applications` and `~/Applications`. For another install location:
 
@@ -59,6 +59,14 @@ You can also export the source directly from Script Editor using File > Export >
 
 ## Check it
 
+Run the build regression tests on macOS with Python 3 installed:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+These tests compile both launcher variants using temporary editor metadata, verify the resulting bundle identifiers, scripts, icons, and signatures, and check that rebuilding removes stale files. They do not launch VS Code or grant Automation access.
+
 Try a selected file, a selected folder, multiple selected items, and a folder with nothing selected. Test filenames with spaces or apostrophes too.
 
 A selection takes priority over the current location. Clear the selection when you want to open the folder you are browsing. Recents and search results do not always represent one folder on disk; select the actual items to open in those views.
@@ -70,10 +78,12 @@ If Finder still shows an old icon after replacing the app, remove the toolbar bu
 Create an empty repository on GitHub, then run these commands from this folder. Replace `YOUR_USERNAME` with your account or organization:
 
 ```sh
-git add README.md LICENSE .gitignore 'Open in VS Code.applescript' scripts/build.sh
+git add README.md LICENSE .gitignore 'Open in VS Code.applescript' scripts assets tests
 git commit -m "Add AppleScript Finder launcher for VS Code"
 git remote add origin https://github.com/YOUR_USERNAME/finder-vscode-opener.git
 git push -u origin main
 ```
 
-Generated apps are ignored by Git. The MIT license covers this project's code. VS Code names and icons belong to Microsoft; this project is not affiliated with Microsoft or Apple.
+Generated apps are ignored by Git. The MIT license covers this project's code and original icon. The icon source is `scripts/generate-icon.swift`; regenerating its PNG requires Swift and AppKit on macOS.
+
+Visual Studio Code is a Microsoft product. This project is not affiliated with Microsoft or Apple and does not include Microsoft's icons. See [Microsoft's brand guidelines](https://code.visualstudio.com/brand) before using their branding in your own distribution.
