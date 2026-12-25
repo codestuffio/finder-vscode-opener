@@ -14,7 +14,7 @@ The project has no dependencies beyond macOS and VS Code, so the only expected m
 2. Clicking the built launcher in Finder to confirm that the Automation prompt appears and the selection opens in VS Code. The tests do not cover this step.
 3. Fixing whatever fails in `scripts/build.sh` or `Open in VS Code.applescript`, and adding a regression test to `tests/test_build.py`.
 
-Issues and pull requests are open, and are answered on a best-effort basis.
+Issues and pull requests are open. The project is paused, so they may not get a reply.
 
 ## Build
 
